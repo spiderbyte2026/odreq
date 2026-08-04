@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Manager Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+    
+    <div id="app-container">
+        <!-- Login View -->
+        <section id="login-view" class="view active">
+            <div class="glass-card login-card">
+                <div class="logo-area">
+                    <div class="icon-placeholder">📊</div>
+                    <h2>Welcome Back</h2>
+                </div>
+                <p class="subtitle">Sign in to manage attendance</p>
+                
+                <form id="login-form">
+                    <div class="input-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" required placeholder="teacher@school.com or student@school.com">
+                    </div>
+                    <div class="input-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn primary full-width">Sign In</button>
+                </form>
+                
+                <button id="google-login-btn" class="btn outline full-width mt-4" style="display: flex; gap: 0.5rem; background: rgba(255, 255, 255, 0.05);">
+                    <svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.7 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                    Sign in with Google
+                </button>
+                
+                <div class="demo-section">
+                    <div class="divider"><span>OR DEMO MODE</span></div>
+                    <div class="demo-buttons">
+                        <button id="demo-teacher" class="btn secondary">Teacher Demo</button>
+                        <button id="demo-student" class="btn secondary">Student Demo</button>
+                        <button id="demo-hod" class="btn secondary">HOD Demo</button>
+                    </div>
+                </div>
+                <div id="login-error" class="error-msg"></div>
+            </div>
+        </section>
+
+        <!-- Teacher Dashboard -->
+        <section id="teacher-view" class="view">
+            <header class="glass-header">
+                <div class="header-left">
+                    <h2>Teacher Dashboard</h2>
+                    <span class="badge badge-teacher">Teacher</span>
+                </div>
+                <button class="btn outline logout-btn">Logout</button>
+            </header>
+            <main class="dashboard-content">
+                <div class="glass-card wide-card">
+                    <h3>Provide Attendance</h3>
+                    <div class="date-picker-group filters-group">
+                        <div class="filter-item">
+                            <label>Date:</label>
+                            <input type="date" id="attendance-date">
+                        </div>
+                        <div class="filter-item">
+                            <label>Class:</label>
+                            <select id="attendance-class">
+                                <option value="" disabled selected>Select Class</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>Hour:</label>
+                            <select id="attendance-hour">
+                                <option value="" disabled selected>Select Hour</option>
+                                <option value="1">1st Hour (1:00 PM - 2:00 PM)</option>
+                                <option value="2">2nd Hour (2:00 PM - 3:00 PM)</option>
+                                <option value="3">3rd Hour (3:00 PM - 4:00 PM)</option>
+                                <option value="4">4th Hour (4:00 PM - 5:00 PM)</option>
+                                <option value="5">5th Hour (5:00 PM - 6:00 PM)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="student-list-header">
+                        <span>Student Name</span>
+                        <span>Status</span>
+                    </div>
+                    <div class="student-list" id="teacher-student-list">
+                        <!-- Populated by JS -->
+                    </div>
+                    
+                    <div class="action-footer">
+                        <button id="submit-attendance" class="btn primary">Save Attendance</button>
+                        <span id="attendance-save-status" class="status-msg"></span>
+                    </div>
+                </div>
+                
+                <div class="glass-card full-width mt-4" style="margin-top: 2rem;">
+                    <h3>Pending OD Requests</h3>
+                    <div id="teacher-od-requests" class="od-requests-list" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+                        <div style="text-align: center; color: var(--text-secondary);">Loading...</div>
+                    </div>
+                </div>
+            </main>
+        </section>
+
+        <!-- Student Dashboard -->
+        <section id="student-view" class="view">
+            <header class="glass-header">
+                <div class="header-left">
+                    <h2>Student Dashboard</h2>
+                    <span class="badge badge-student">Student</span>
+                </div>
+                <button class="btn outline logout-btn">Logout</button>
+            </header>
+            <main class="dashboard-content student-grid">
+                <!-- Left Column: Attendance Stats -->
+                <div class="glass-card">
+                    <h3>My Attendance</h3>
+                    <div class="attendance-visual">
+                        <div class="circular-progress">
+                            <svg viewBox="0 0 36 36" class="circular-chart">
+                                <path class="circle-bg"
+                                    d="M18 2.0845
+                                    a 15.9155 15.9155 0 0 1 0 31.831
+                                    a 15.9155 15.9155 0 0 1 0 -31.831"
+                                />
+                                <path class="circle" id="attendance-circle"
+                                    stroke-dasharray="0, 100"
+                                    d="M18 2.0845
+                                    a 15.9155 15.9155 0 0 1 0 31.831
+                                    a 15.9155 15.9155 0 0 1 0 -31.831"
+                                />
+                                <text x="18" y="20.35" class="percentage" id="attendance-percentage">0%</text>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="stats-details">
+                        <div class="stat-box">
+                            <span class="stat-label">Present</span>
+                            <span class="stat-value text-success" id="total-present">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Absent</span>
+                            <span class="stat-value text-danger" id="total-absent">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Column: OD Request -->
+                <div class="glass-card">
+                    <h3>OD Request (On Duty)</h3>
+                    <form id="od-form">
+                        <div class="input-group">
+                            <label>Date of Duty</label>
+                            <input type="date" id="od-date" required>
+                        </div>
+                            <div class="input-group">
+                                <label for="od-reason">Reason / Event Name</label>
+                                <textarea id="od-reason" rows="3" required placeholder="e.g. Inter-college Hackathon"></textarea>
+                            </div>
+                            <div class="input-group">
+                                <label for="od-photo">Proof (Certificate, Pass, etc.)</label>
+                                <input type="file" id="od-photo" accept="image/*" style="background: rgba(255,255,255,0.05); padding: 0.5rem; border-radius: 8px;">
+                            </div>
+                            <button type="submit" class="btn primary">Submit Request</button>
+                    </form>
+                    
+                    <div class="history-section mt-4">
+                        <h4>Recent Requests</h4>
+                        <ul id="od-history-list" class="history-list">
+                            <!-- Populated by JS -->
+                        </ul>
+                    </div>
+                </div>
+            </main>
+        </section>
+
+        <!-- HOD Dashboard -->
+        <section id="hod-view" class="view">
+            <header class="glass-header">
+                <div class="header-left">
+                    <h2>HOD Dashboard</h2>
+                    <span class="badge badge-hod">HOD</span>
+                </div>
+                <button class="btn outline logout-btn">Logout</button>
+            </header>
+            <main class="dashboard-content student-grid">
+                <!-- Create Class Card -->
+                <div class="glass-card">
+                    <h3>Create Class & Section</h3>
+                    <form id="create-class-form">
+                        <div class="input-group">
+                            <label>Class Name</label>
+                            <input type="text" id="new-class-name" required placeholder="e.g. Grade 10 or CS">
+                        </div>
+                        <div class="input-group">
+                            <label>Section</label>
+                            <input type="text" id="new-class-section" required placeholder="e.g. A or 101">
+                        </div>
+                        <button type="submit" class="btn primary full-width mt-4">Create Class</button>
+                    </form>
+                    <div id="create-class-status" class="mt-4 status-msg" style="text-align: center;"></div>
+                </div>
+
+                <div class="glass-card">
+                    <h3>Add New Student</h3>
+                    <form id="add-student-form">
+                        <div class="input-group">
+                            <label>Student Name</label>
+                            <input type="text" id="new-student-name" required placeholder="e.g. John Doe">
+                        </div>
+                        <div class="input-group">
+                            <label>Student Email</label>
+                            <input type="email" id="new-student-email" required placeholder="student@school.edu">
+                        </div>
+                        <div class="input-group">
+                            <label>Assign to Class</label>
+                            <select id="new-student-class" required>
+                                <option value="" disabled selected>Select Class</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn primary full-width mt-4">Add Student</button>
+                    </form>
+                    <div id="add-student-status" class="mt-4 status-msg" style="text-align: center;"></div>
+                </div>
+
+                <div class="glass-card">
+                    <h3>Bulk Add Students (CSV)</h3>
+                    <form id="bulk-add-student-form">
+                        <div class="input-group">
+                            <label>Upload CSV File</label>
+                            <input type="file" id="bulk-student-csv" accept=".csv" required style="padding: 0.75rem; background: rgba(0,0,0,0.2);">
+                            <small style="color: var(--text-secondary); display: block; margin-top: 0.5rem;">Expected Format: Name, Email (no header row)</small>
+                        </div>
+                        <div class="input-group">
+                            <label>Assign to Class</label>
+                            <select id="bulk-student-class" required>
+                                <option value="" disabled selected>Select Class</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn primary full-width mt-4">Upload & Add</button>
+                    </form>
+                    <div id="bulk-add-status" class="mt-4 status-msg" style="text-align: center;"></div>
+                </div>
+                
+                <div class="glass-card">
+                    <h3>Assign Teacher to Class</h3>
+                    <form id="add-teacher-form">
+                        <div class="input-group">
+                            <label>Teacher Gmail</label>
+                            <input type="email" id="new-teacher-email" required placeholder="teacher@gmail.com">
+                        </div>
+                        <div class="input-group">
+                            <label>Select Classes (Multiple Choice)</label>
+                            <div id="new-teacher-classes-container" class="checkbox-container">
+                                <!-- Populated dynamically by JS -->
+                            </div>
+                        </div>
+                        <button type="submit" class="btn primary full-width mt-4">Assign Teacher</button>
+                    </form>
+                    <div id="add-teacher-status" class="mt-4 status-msg" style="text-align: center;"></div>
+                </div>
+                <div class="glass-card full-width mt-4" style="grid-column: 1 / -1;">
+                    <h3>Manage & Order Students</h3>
+                    <div class="input-group">
+                        <label>Select Class to Manage</label>
+                        <select id="manage-student-class">
+                            <option value="" disabled selected>Select Class</option>
+                        </select>
+                    </div>
+                    
+                    <div id="hod-student-list" style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                        <!-- Rendered by JS -->
+                        <div style="text-align: center; color: var(--text-secondary);">Select a class to view students.</div>
+                    </div>
+                    
+                    <button id="save-student-order-btn" class="btn primary mt-4" style="display: none; width: 100%;">Save Display Order</button>
+                    <div id="save-student-order-status" class="mt-2 status-msg" style="text-align: center;"></div>
+                </div>
+            </main>
+        </section>
+    </div>
+
+    <!-- Application Logic -->
+    <script type="module" src="js/firebase-config.js"></script>
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
