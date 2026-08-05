@@ -154,6 +154,18 @@
                     </div>
                 </div>
                 
+                <div class="glass-card mt-4">
+                    <h3>Attendance Calendar</h3>
+                    <div class="input-group">
+                        <label>Select Date</label>
+                        <input type="date" id="student-calendar-date">
+                    </div>
+                    
+                    <div id="student-calendar-hours" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                        <div style="text-align: center; color: var(--text-secondary);">Select a date to view attendance.</div>
+                    </div>
+                </div>
+                
                 <!-- Right Column: OD Request -->
                 <div class="glass-card">
                     <h3>OD Request (On Duty)</h3>
@@ -162,10 +174,20 @@
                             <label>Date of Duty</label>
                             <input type="date" id="od-date" required>
                         </div>
-                            <div class="input-group">
-                                <label for="od-reason">Reason / Event Name</label>
-                                <textarea id="od-reason" rows="3" required placeholder="e.g. Inter-college Hackathon"></textarea>
+                        <div class="input-group">
+                            <label>Requested Hours</label>
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;" id="od-requested-hours-container">
+                                <label style="font-size: 0.8rem; background: rgba(255,255,255,0.05); padding: 0.5rem; border-radius: 4px; display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox" value="1" class="od-hour-cb"> 1st</label>
+                                <label style="font-size: 0.8rem; background: rgba(255,255,255,0.05); padding: 0.5rem; border-radius: 4px; display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox" value="2" class="od-hour-cb"> 2nd</label>
+                                <label style="font-size: 0.8rem; background: rgba(255,255,255,0.05); padding: 0.5rem; border-radius: 4px; display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox" value="3" class="od-hour-cb"> 3rd</label>
+                                <label style="font-size: 0.8rem; background: rgba(255,255,255,0.05); padding: 0.5rem; border-radius: 4px; display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox" value="4" class="od-hour-cb"> 4th</label>
+                                <label style="font-size: 0.8rem; background: rgba(255,255,255,0.05); padding: 0.5rem; border-radius: 4px; display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox" value="5" class="od-hour-cb"> 5th</label>
                             </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="od-reason">Reason / Event Name</label>
+                            <textarea id="od-reason" rows="3" required placeholder="e.g. Inter-college Hackathon"></textarea>
+                        </div>
                             <div class="input-group">
                                 <label for="od-photo">Proof (Certificate, Pass, etc.)</label>
                                 <input type="file" id="od-photo" accept="image/*" style="background: rgba(255,255,255,0.05); padding: 0.5rem; border-radius: 8px;">
@@ -290,7 +312,8 @@
     </div>
 
     <!-- Application Logic -->
-    <script type="module" src="js/firebase-config.js"></script>
-    <script type="module" src="js/app.js"></script>
+    <link rel="stylesheet" href="styles.css?v=2">
+    <script type="module" src="js/firebase-config.js?v=2"></script>
+    <script type="module" src="js/app.js?v=2"></script>
 </body>
 </html>

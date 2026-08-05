@@ -289,12 +289,21 @@ async function renderPendingODRequests() {
                     
                     <div style="font-size: 0.85rem; color: var(--text-color); margin-bottom: 0.5rem;"><strong>Approve for Hours:</strong></div>
                     <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;" id="hours-${id}">
-                        <label style="font-size: 0.8rem;"><input type="checkbox" value="1" checked> 1st</label>
-                        <label style="font-size: 0.8rem;"><input type="checkbox" value="2" checked> 2nd</label>
-                        <label style="font-size: 0.8rem;"><input type="checkbox" value="3" checked> 3rd</label>
-                        <label style="font-size: 0.8rem;"><input type="checkbox" value="4" checked> 4th</label>
-                        <label style="font-size: 0.8rem;"><input type="checkbox" value="5" checked> 5th</label>
+                        <label style="font-size: 0.8rem; background: rgba(255,255,255,0.05); padding: 0.5rem; border-radius: 4px; display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox" value="1" ${od.requestedHours && od.requestedHours.includes("1") ? 'checked' : (!od.requestedHours ? 'checked' : '')}> 1st</label>
+                        <label style="font-size: 0.8rem; background: rgba(255,255,255,0.05); padding: 0.5rem; border-radius: 4px; display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox" value="2" ${od.requestedHours && od.requestedHours.includes("2") ? 'checked' : (!od.requestedHours ? 'checked' : '')}> 2nd</label>
+                        <label style="font-size: 0.8rem; background: rgba(255,255,255,0.05); padding: 0.5rem; border-radius: 4px; display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox" value="3" ${od.requestedHours && od.requestedHours.includes("3") ? 'checked' : (!od.requestedHours ? 'checked' : '')}> 3rd</label>
+                        <label style="font-size: 0.8rem; background: rgba(255,255,255,0.05); padding: 0.5rem; border-radius: 4px; display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox" value="4" ${od.requestedHours && od.requestedHours.includes("4") ? 'checked' : (!od.requestedHours ? 'checked' : '')}> 4th</label>
+                        <label style="font-size: 0.8rem; background: rgba(255,255,255,0.05); padding: 0.5rem; border-radius: 4px; display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox" value="5" ${od.requestedHours && od.requestedHours.includes("5") ? 'checked' : (!od.requestedHours ? 'checked' : '')}> 5th</label>
                     </div>
+
+                    <div style="font-size: 0.85rem; color: var(--text-color); margin-bottom: 0.5rem;"><strong>Feedback / Reason:</strong></div>
+                    <select id="feedback-${id}" style="margin-bottom: 1rem; width: 100%;">
+                        <option value="Approved as requested">Approved as requested</option>
+                        <option value="Approved for partial hours only">Approved for partial hours only</option>
+                        <option value="Declined: Insufficient Proof">Declined: Insufficient Proof</option>
+                        <option value="Declined: Invalid Reason">Declined: Invalid Reason</option>
+                        <option value="Declined: Other">Declined: Other</option>
+                    </select>
 
                     <div style="display: flex; gap: 0.5rem;">
                         <button class="btn primary" onclick="handleODReview('${id}', 'approved')" style="flex: 1; padding: 0.5rem; font-size: 0.85rem;">Approve OD</button>
@@ -313,6 +322,9 @@ window.handleODReview = async function(docId, status) {
     if (!confirm(`Are you sure you want to ${status} this request?`)) return;
     
     let approvedHours = [];
+    const feedbackEl = document.getElementById(`feedback-${docId}`);
+    const feedback = feedbackEl ? feedbackEl.value : '';
+    
     if (status === 'approved') {
         const container = document.getElementById(`hours-${docId}`);
         if (container) {
@@ -328,7 +340,8 @@ window.handleODReview = async function(docId, status) {
     try {
         await updateDoc(doc(db, "od_requests", docId), { 
             status: status,
-            approvedHours: approvedHours
+            approvedHours: approvedHours,
+            feedback: feedback
         });
         
         if (status === 'approved') {
@@ -546,13 +559,115 @@ async function saveAttendance() {
 
 // --- Student Dashboard Logic ---
 async function initStudentDashboard() {
-    document.getElementById('total-present').textContent = '-';
-    document.getElementById('total-absent').textContent = '-';
-    document.getElementById('attendance-percentage').textContent = `-%`;
-    const circle = document.getElementById('attendance-circle');
-    circle.setAttribute('stroke-dasharray', `0, 100`);
+    document.getElementById('total-present').textContent = '...';
+    document.getElementById('total-absent').textContent = '...';
+    
+    // 1. Fetch current student document to get classId and studentId
+    if (!currentUser || !currentUser.email) return;
+    
+    try {
+        const qStudent = query(collection(db, "students"), where("email", "==", currentUser.email));
+        const studentSnap = await getDocs(qStudent);
+        if (studentSnap.empty) throw new Error("Student record not found.");
+        
+        const studentDoc = studentSnap.docs[0];
+        const studentData = studentDoc.data();
+        const studentId = studentDoc.id;
+        const classId = studentData.classId;
+        
+        // Save these globally or attach to element for the calendar listener
+        document.getElementById('student-calendar-date').dataset.studentId = studentId;
+        document.getElementById('student-calendar-date').dataset.classId = classId;
+        
+        // 2. Fetch all attendance records for this class
+        const qAtt = query(collection(db, "attendance"), where("classId", "==", classId));
+        const attSnap = await getDocs(qAtt);
+        
+        let present = 0;
+        let absent = 0;
+        
+        attSnap.forEach(docSnap => {
+            const data = docSnap.data();
+            if (data.records && data.records[studentId]) {
+                if (data.records[studentId] === 'present') present++;
+                else if (data.records[studentId] === 'absent') absent++;
+            }
+        });
+        
+        document.getElementById('total-present').textContent = present;
+        document.getElementById('total-absent').textContent = absent;
+        
+        const total = present + absent;
+        const percentage = total === 0 ? 0 : Math.round((present / total) * 100);
+        document.getElementById('attendance-percentage').textContent = `${percentage}%`;
+        const circle = document.getElementById('attendance-circle');
+        circle.setAttribute('stroke-dasharray', `${percentage}, 100`);
+        
+        // Hook up the calendar listener
+        const calInput = document.getElementById('student-calendar-date');
+        calInput.removeEventListener('change', handleStudentCalendarChange);
+        calInput.addEventListener('change', handleStudentCalendarChange);
+        
+        // Default to today
+        const today = new Date().toISOString().split('T')[0];
+        calInput.value = today;
+        handleStudentCalendarChange({ target: calInput });
+        
+    } catch(e) {
+        console.error("Error loading student dashboard:", e);
+        document.getElementById('total-present').textContent = 'Err';
+        document.getElementById('total-absent').textContent = 'Err';
+    }
     
     await renderODHistory();
+}
+
+async function handleStudentCalendarChange(e) {
+    const date = e.target.value;
+    const studentId = e.target.dataset.studentId;
+    const classId = e.target.dataset.classId;
+    const hoursContainer = document.getElementById('student-calendar-hours');
+    
+    if (!date || !studentId || !classId) return;
+    
+    hoursContainer.innerHTML = '<div style="text-align: center; color: var(--text-secondary);">Loading...</div>';
+    
+    try {
+        const q = query(collection(db, "attendance"), where("classId", "==", classId), where("date", "==", date));
+        const snap = await getDocs(q);
+        
+        // Build a map of hour -> status
+        const hoursStatus = {};
+        snap.forEach(docSnap => {
+            const data = docSnap.data();
+            if (data.records && data.records[studentId]) {
+                hoursStatus[data.hour] = data.records[studentId];
+            }
+        });
+        
+        hoursContainer.innerHTML = '';
+        for (let i = 1; i <= 5; i++) {
+            const status = hoursStatus[i.toString()];
+            
+            let badgeHtml = '<span class="badge" style="background: rgba(255,255,255,0.1); color: var(--text-secondary);">Not Marked Yet</span>';
+            if (status === 'present') {
+                badgeHtml = '<span class="badge badge-teacher" style="background: rgba(46, 213, 115, 0.2); color: var(--success-color); border: 1px solid var(--success-color);">Present</span>';
+            } else if (status === 'absent') {
+                badgeHtml = '<span class="badge" style="background: rgba(255, 71, 87, 0.2); color: var(--danger-color); border: 1px solid var(--danger-color);">Absent</span>';
+            }
+            
+            const div = document.createElement('div');
+            div.style.cssText = 'display: flex; justify-content: space-between; padding: 0.8rem; background: rgba(0,0,0,0.2); border-radius: 6px; border: 1px solid rgba(255,255,255,0.02); align-items: center;';
+            div.innerHTML = `
+                <strong style="color: var(--text-color);">${i}${i===1?'st':i===2?'nd':i===3?'rd':'th'} Hour</strong>
+                ${badgeHtml}
+            `;
+            hoursContainer.appendChild(div);
+        }
+        
+    } catch(error) {
+        hoursContainer.innerHTML = `<div style="text-align: center; color: var(--danger-color);">Error loading data.</div>`;
+    }
 }
 
 async function renderODHistory() {
@@ -578,13 +693,22 @@ async function renderODHistory() {
             const od = docSnap.data();
             const li = document.createElement('li');
             li.className = 'history-item';
+            
+            let requestedHoursText = od.requestedHours ? `Requested Hours: ${od.requestedHours.join(', ')}` : '';
+            let feedbackText = od.feedback ? `<div style="font-size: 0.8rem; color: var(--primary-color); margin-top: 0.4rem;"><strong>Feedback:</strong> ${od.feedback}</div>` : '';
+            
             li.innerHTML = `
                 <div>
                     <strong>${od.date}</strong>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.1rem;">${requestedHoursText}</div>
                     <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.2rem;">${od.reason}</p>
                     ${od.photoUrl ? `<a href="${od.photoUrl}" target="_blank" style="font-size: 0.75rem; color: var(--primary-color); display: inline-block; margin-top: 0.25rem;">View Attached Proof</a>` : ''}
+                    ${feedbackText}
                 </div>
-                <span class="status-badge ${od.status}">${od.status.charAt(0).toUpperCase() + od.status.slice(1)}</span>
+                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.3rem;">
+                    <span class="status-badge ${od.status}">${od.status.charAt(0).toUpperCase() + od.status.slice(1)}</span>
+                    ${od.status === 'approved' && od.approvedHours ? `<span style="font-size: 0.7rem; color: var(--text-secondary);">Approved: ${od.approvedHours.join(', ')}</span>` : ''}
+                </div>
             `;
             list.appendChild(li);
         });
@@ -607,6 +731,12 @@ async function submitODRequest(e) {
     try {
         if (!isFirebaseInitialized) throw new Error("Firebase not connected.");
         
+        const checkboxes = document.querySelectorAll('.od-hour-cb:checked');
+        const requestedHours = Array.from(checkboxes).map(cb => cb.value);
+        if (requestedHours.length === 0) {
+            throw new Error("Please select at least one requested hour.");
+        }
+        
         let photoUrl = null;
         if (photoInput && photoInput.files && photoInput.files[0]) {
             const file = photoInput.files[0];
@@ -621,6 +751,7 @@ async function submitODRequest(e) {
             studentEmail: currentUser ? currentUser.email : 'demo',
             date: date,
             reason: reason,
+            requestedHours: requestedHours,
             photoUrl: photoUrl,
             status: 'pending',
             createdAt: new Date().toISOString()
